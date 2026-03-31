@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Shared Online Receipt System</title>
+<style>
+body {
+  font-family: Arial;
+  background: linear-gradient(270deg, #a0c4ff, #cdb4db, #ffc8dd, #fff1a8, #ffd6a5);
+  min-height: 100vh;
+}
+.container {
+  background: white;
+  padding: 20px;
+  width: 360px;
+  margin: 30px auto;
+  border-radius: 12px;
+  text-align: center;
+  box-shadow: 0 0 15px rgba(0,0,0,0.2);
+}
+input, button {
+  width: 90%;
+  padding: 10px;
+  margin: 5px 0;
+}
+img { max-width: 100%; margin-top: 10px; border-radius: 10px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h3>Receipt Submission</h3>
+  <input id="name" placeholder="Name">
+  <input id="email" placeholder="Email">
+  <input id="total Receipt" placeholder="Total Receipt">
+  <input type="date" id="date">
+  <input type="file" id="image">
+  <button onclick="submitData()">Submit</button>
+  <img id="preview">
+</div>
+
+<script>
+let imageBase64 = "";
+const preview = document.getElementById("preview");
+const imageInput = document.getElementById("image");
+
+imageInput.addEventListener("change", function() {
+  const file = this.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      imageBase64 = e.target.result;
+      preview.src = imageBase64;
+    };
+    reader.readAsDataURL(file);
+  }
+});
+
+// PUT your Google Apps Script Web App URL here
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwTPUxh5zECxUoh198q3HkNipBlbhXQP0TgN6kxR4e6GG62O1egWc2y5pX-ic-omwsFgQ/exec";
+
+async function submitData() {
+  const data = {
+    name: document.getElementById("name").value,
+    email: document.getElementById("email").value,
+    total: document.getElementById("total amount").value,
+    date: document.getElementById("date").value,
+    image: imageBase64
+  };
+
+  if (!data.name || !data.email || !data.total || !data.date || !data.image) {
+    alert("Please complete all fields");
+    return;
+  }
+
+  try {
+    const res = await fetch(GOOGLE_SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify(data)
+    });
+    const result = await res.text();
+    alert("Submitted! " + result);
+
+    // Reset form
+    document.getElementById("name").value = "";
+    document.getElementById("email").value = "";
+    document.getElementById("total").value = "";
+    document.getElementById("date").value = "";
+    preview.src = "";
+    imageBase64 = "";
+  } catch (err) {
+    console.error(err);
+    alert("Failed to submit");
+  }
+}
+</script>
+
+</body>
+</html>
